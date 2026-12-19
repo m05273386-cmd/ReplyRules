@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReplyRules</title>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f4f4f5;
+      --surface-hover: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #09090b;
+      --text-secondary: #52525b;
+      --text-muted: #a1a1aa;
+      --btn-primary-bg: #18181b;
+      --btn-primary-text: #fafafa;
+      --btn-primary-hover: #27272a;
+      --green-text: #15803d;
+      --green-bg: #f0fdf4;
+      --green-border: #bbf7d0;
+      --amber-text: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+      --red-text: #b91c1c;
+      --red-bg: #fef2f2;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0c0c0e;
+      --surface: #131316;
+      --surface-subtle: #1a1a1f;
+      --surface-hover: #1f1f25;
+      --border: #242429;
+      --border-strong: #32323a;
+      --text: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --btn-primary-bg: #f4f4f5;
+      --btn-primary-text: #09090b;
+      --btn-primary-hover: #e4e4e7;
+      --green-text: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.08);
+      --green-border: rgba(34, 197, 94, 0.22);
+      --amber-text: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.08);
+      --amber-border: rgba(245, 158, 11, 0.22);
+      --red-text: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.1);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+
+    button, input, textarea { font-family: inherit; color: inherit; }
+    button { background: none; border: none; cursor: pointer; }
+
+    .nav {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      display: grid;
+      place-items: center;
+    }
+
+    .plan-pill {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+    .plan-pill:hover { border-color: var(--border-strong); color: var(--text); }
+    .plan-pill.pro { background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent; }
+
+    .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      transition: background 0.12s ease, border-color 0.12s ease;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--btn-primary-bg); color: var(--btn-primary-text); }
+    .btn-primary:hover:not(:disabled) { background: var(--btn-primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-hover); color: var(--text); border-color: var(--border-strong); }
+
+    .btn-ghost { color: var(--text-secondary); height: 28px; padding: 0 8px; }
+    .btn-ghost:hover { background: var(--surface-hover); color: var(--text); }
+
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); }
+    .status-dot.live { background: var(--green-text); }
+
+    .intro {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 26px 24px 18px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .intro h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.25; margin-bottom: 4px; }
+    .intro p { font-size: 13.5px; color: var(--text-secondary); }
+    .intro-meta { font-size: 12px; color: var(--text-muted); font-family: var(--font-mono); }
+
+    .workspace {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px 56px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-title { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+    .count { font-size: 11.5px; font-weight: 500; color: var(--text-muted); font-family: var(--font-mono); }
+
+    .limit-banner {
+      display: none;
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--amber-bg);
+      color: var(--amber-text);
+      font-size: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .limit-banner.visible { display: flex; }
+
+    .rule-composer {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      gap: 8px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.12s ease;
+    }
+    .input:focus { border-color: var(--border-strong); }
+    .input::placeholder { color: var(--text-muted); }
+
+    .rules-list { display: flex; flex-direction: column; }
+    .rule-row {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: background 0.1s ease;
+    }
+    .rule-row:last-child { border-bottom: none; }
+    .rule-row:hover { background: var(--surface-hover); }
+    .rule-row.off .rule-content { opacity: 0.45; }
+
+    .rule-content { flex: 1; min-width: 0; }
+    .rule-line { font-size: 13px; line-height: 1.5; color: var(--text); word-break: break-word; }
+
+    .token {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-right: 5px;
+    }
+    .token-arrow { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin: 0 5px; }
+
+    .rule-sub { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; min-height: 22px; }
+    .rule-type { font-size: 11.5px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .type-draft { color: var(--green-text); }
+    .type-draft .dot { background: var(--green-text); }
+    .type-flag { color: var(--amber-text); }
+    .type-flag .dot { background: var(--amber-text); }
+
+    .row-actions { display: flex; align-items: center; gap: 2px; opacity: 0; transition: opacity 0.12s ease; }
+    .rule-row:hover .row-actions, .rule-row:focus-within .row-actions { opacity: 1; }
+    @media (hover: none) { .row-actions { opacity: 1; } }
+
+    .row-btn { font-size: 11.5px; color: var(--text-secondary); padding: 3px 7px; border-radius: 4px; }
+    .row-btn:hover { background: var(--border); color: var(--text); }
+    .row-btn.del:hover { background: var(--red-bg); color: var(--red-text); }
+
+    .switch { position: relative; width: 28px; height: 16px; margin-top: 3px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; background: var(--border-strong);
+      border-radius: 999px; cursor: pointer; transition: background 0.15s ease;
+    }
+    .slider::before {
+      content: ""; position: absolute; width: 12px; height: 12px; left: 2px; top: 2px;
+      background: var(--surface); border-radius: 50%; transition: transform 0.15s ease;
+    }
+    .switch input:checked + .slider { background: var(--btn-primary-bg); }
+    .switch input:checked + .slider::before { transform: translateX(12px); }
+
+    .settings-block {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .label { display: block; font-size: 11.5px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px; }
+    .segmented {
+      display: inline-grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      width: 100%;
+    }
+    .seg-btn { height: 28px; font-size: 12px; font-weight: 500; color: var(--text-secondary); border-radius: 4px; transition: all 0.12s ease; }
+    .seg-btn.active { background: var(--surface-subtle); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
+    textarea.input { resize: vertical; min-height: 64px; line-height: 1.5; }
+
+    /* Gmail Synced Inbox */
+    .gmail-inbox { display: none; border-bottom: 1px solid var(--border); background: var(--surface-subtle); }
+    .gmail-inbox.visible { display: block; }
+    .gmail-inbox-head {
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+    .gmail-thread {
+      padding: 9px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      background: var(--surface);
+    }
+    .gmail-thread:last-child { border-bottom: none; }
+    .gmail-thread:hover { background: var(--surface-hover); }
+    .gmail-thread-title { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gmail-thread-from { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Simulator */
+    .sample-bar {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      background: var(--surface-subtle);
+    }
+    .sample-label { font-size: 11.5px; color: var(--text-muted); margin-right: 4px; }
+    .sample-btn {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 5px;
+    }
+    .sample-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+    .email-field { display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--border); height: 38px; }
+    .email-field span { width: 64px; font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
+    .email-field input { border: none; background: none; outline: none; width: 100%; font-size: 13px; }
+
+    .email-textarea {
+      width: 100%;
+      border: none;
+      background: none;
+      outline: none;
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.55;
+      min-height: 115px;
+      resize: vertical;
+    }
+
+    .sim-bar {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+    .sim-note { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Output */
+    .result-wrap { display: none; border-top: 1px solid var(--border); }
+    .result-wrap.visible { display: block; }
+    .result-meta {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .result-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+    }
+    .badge-draft { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+    .badge-flag { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+    .badge-none { background: var(--surface); color: var(--text-secondary); border-color: var(--border); }
+
+    .matched-rule-line { font-size: 12px; color: var(--text-secondary); line-height: 1.45; }
+    .draft-area { padding: 16px; }
+    .draft-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    .draft-title { font-size: 11.5px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .draft-body { font-size: 13px; line-height: 1.65; white-space: pre-wrap; color: var(--text); }
+
+    .gmail-status-msg { margin-top: 10px; font-size: 12px; color: var(--green-text); display: none; }
+    .gmail-status-msg.visible { display: block; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      place-items: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-bg.open { display: grid; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal.wide { max-width: 640px; }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .modal h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .modal p { font-size: 12.5px; color: var(--text-secondary); margin-bottom: 14px; }
+    .field-stack { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    .notice-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      margin-bottom: 14px;
+    }
+
+    .pricing-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    @media (max-width: 580px) { .pricing-grid { grid-template-columns: 1fr; } }
+
+    .plan-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .plan-card.featured { border-color: var(--border-strong); background: var(--surface-subtle); }
+    .plan-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .plan-price { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; margin-bottom: 10px; }
+    .plan-price span { font-size: 12px; font-weight: 400; color: var(--text-muted); }
+    .plan-list { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--text-secondary); }
+    .billing-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+
+    .edit-wrap { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+    .edit-foot { display: flex; justify-content: flex-end; gap: 6px; }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <div class="brand">
+          <div class="brand-mark">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+          </div>
+          <span>ReplyRules</span>
+        </div>
+        <button class="plan-pill" id="planPillBtn">Free plan</button>
+      </div>
+
+      <div class="nav-right">
+        <button class="btn btn-secondary" id="gmailBtn">
+          <span class="status-dot" id="gmailDot"></span>
+          <span id="gmailBtnText">Connect Gmail</span>
+        </button>
+
+        <div id="authArea" style="display:flex; align-items:center; gap:6px;"></div>
+
+        <button class="btn btn-secondary" id="themeBtn">Dark</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Intro -->
+  <header class="intro">
+    <div>
+      <h1>Stop typing the same emails. Tell AI your rules once.</h1>
+      <p>Sign in with Google to connect your Gmail inbox, let AI read incoming messages, and reply or draft automatically.</p>
+    </div>
+    <div class="intro-meta" id="introStatus">3 active rules · Friendly</div>
+  </header>
+
+  <!-- Workspace -->
+  <main class="workspace">
+
+    <!-- Left: My Rules & Settings -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">
+          My Rules
+          <span class="count" id="rulesCount">3</span>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-ghost" id="upgradeInlineBtn">Upgrade</button>
+          <button class="btn btn-ghost" id="resetBtn">Reset</button>
+        </div>
+      </div>
+
+      <div class="limit-banner" id="limitBanner">
+        <span>Free plan limit reached (3/3 rules). Upgrade to Pro for unlimited rules.</span>
+        <button class="btn btn-primary" style="height:24px; font-size:11.5px;" id="bannerUpgradeBtn">Upgrade</button>
+      </div>
+
+      <div class="rule-composer">
+        <input
+          type="text"
+          id="newRuleInput"
+          class="input"
+          placeholder="IF email asks about pricing -> REPLY with $150 starting rate"
+        />
+        <button class="btn btn-primary" id="addRuleBtn">Add rule</button>
+      </div>
+
+      <div class="rules-list" id="rulesList"></div>
+
+      <div class="settings-block">
+        <div>
+          <span class="label">Tone</span>
+          <div class="segmented" id="toneGroup">
+            <button class="seg-btn active" data-tone="Friendly">Friendly</button>
+            <button class="seg-btn" data-tone="Direct/Short">Direct / Short</button>
+            <button class="seg-btn" data-tone="Professional">Professional</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="label" for="signatureInput">Signature</label>
+          <textarea id="signatureInput" class="input" placeholder="Your name and title"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Gmail Inbox + Reply Engine -->
+    <section class="panel">
+      <div class="panel-head">
+        <div class="panel-title">Inbox &amp; Simulator</div>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-ghost" id="refreshGmailBtn" style="display:none;">Refresh</button>
+          <button class="btn btn-ghost" id="clearSimBtn">Clear</button>
+        </div>
+      </div>
+
+      <!-- Connected Gmail Inbox -->
+      <div class="gmail-inbox" id="gmailInbox">
+        <div class="gmail-inbox-head">
+          <span id="gmailSyncedLabel">Gmail Inbox</span>
+          <button class="btn btn-ghost" style="height:22px; font-size:11px;" id="disconnectGmailBtn">Disconnect</button>
+        </div>
+        <div id="gmailThreads"></div>
+      </div>
+
+      <div class="sample-bar">
+        <span class="sample-label">Samples:</span>
+        <button class="sample-btn" data-sample="pricing">Pricing</button>
+        <button class="sample-btn" data-sample="refund">Refund</button>
+        <button class="sample-btn" data-sample="demo">Demo</button>
+        <button class="sample-btn" data-sample="podcast">Podcast</button>
+      </div>
+
+      <div>
+        <div class="email-field">
+          <span>From</span>
+          <input type="text" id="simFrom" placeholder="sender@company.com" />
+        </div>
+        <div class="email-field">
+          <span>Subject</span>
+          <input type="text" id="simSubject" placeholder="Email subject" />
+        </div>
+        <textarea id="simBody" class="email-textarea" placeholder="Paste an incoming email or click a Gmail thread above..."></textarea>
+        <div class="sim-bar">
+          <span class="sim-note" id="simNote">Evaluates enabled rules</span>
+          <button class="btn btn-primary" id="generateBtn">Generate Reply</button>
+        </div>
+      </div>
+
+      <div class="result-wrap" id="resultWrap">
+        <div class="result-meta">
+          <div class="result-top">
+            <span id="actionBadge"></span>
+            <span class="count" id="matchBadge"></span>
+          </div>
+          <div class="matched-rule-line" id="matchedRuleLine"></div>
+        </div>
+
+        <div class="draft-area">
+          <div class="draft-head">
+            <span class="draft-title" id="draftTitle">Draft reply</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-secondary" id="copyBtn">Copy</button>
+              <button class="btn btn-secondary" id="saveGmailDraftBtn" style="display:none;">Save Draft to Gmail</button>
+              <button class="btn btn-primary" id="sendGmailBtn" style="display:none;">Send Reply via Gmail</button>
+            </div>
+          </div>
+          <div class="draft-body" id="draftBody"></div>
+          <div class="gmail-status-msg" id="gmailActionStatus"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sign Up / Sign In Modal -->
+  <div class="modal-bg" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="authModalTitle">Sign in to ReplyRules</h3>
+        <button class="btn btn-ghost" onclick="closeModal('authModal')">Close</button>
+      </div>
+      <p>Connect your Google account to read incoming Gmail messages and send AI-drafted replies.</p>
+
+      <button class="btn btn-primary" style="width:100%; height:34px; margin-bottom:12px;" id="googleAuthBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24"><path fill="currentColor" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"/></svg>
+        Continue with Google &amp; Connect Gmail
+      </button>
+
+      <div class="auth-tabs">
+        <button class="seg-btn active" id="tabSignIn" onclick="setAuthTab('signin')">Sign in</button>
+        <button class="seg-btn" id="tabSignUp" onclick="setAuthTab('signup')">Create account</button>
+      </div>
+
+      <div class="field-stack">
+        <div id="authNameWrap" style="display:none;">
+          <label class="label" for="authName">Full name</label>
+          <input type="text" id="authName" class="input" placeholder="Your name" />
+        </div>
+        <div>
+          <label class="label" for="authEmail">Work email</label>
+          <input type="email" id="authEmail" class="input" placeholder="you@company.com" />
+        </div>
+        <div>
+          <label class="label" for="authPass">Password</label>
+          <input type="password" id="authPass" class="input" placeholder="••••••••" />
+        </div>
+      </div>
+
+      <button class="btn btn-secondary" style="width:100%; height:34px;" id="authSubmitBtn">Sign in with email</button>
+    </div>
+  </div>
+
+  <!-- Setup Notice Modal -->
+  <div class="modal-bg" id="setupModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Google Login Setup</h3>
+        <button class="btn btn-ghost" onclick="closeModal('setupModal')">Close</button>
+      </div>
+      <div class="notice-box">
+        Make sure your live site URL is added under <strong>Authorized JavaScript origins</strong> in Google Cloud Console.
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button class="btn btn-secondary" onclick="closeModal('setupModal')">Cancel</button>
+        <button class="btn btn-primary" id="previewSampleInboxBtn">Load Sample Inbox</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscription Modal -->
+  <div class="modal-bg" id="pricingModal">
+    <div class="modal wide">
+      <div class="modal-head">
+        <h3>Subscription</h3>
+        <button class="btn btn-ghost" onclick="closeModal('pricingModal')">Close</button>
+      </div>
+      <p>Start free with up to 3 rules. Upgrade to Pro for unlimited rules and automatic Gmail replies.</p>
+
+      <div class="billing-toggle">
+        <button class="btn btn-secondary" id="billingCycleBtn">Billing: Monthly</button>
+        <span class="count" id="billingSaveHint">Switch to annual to save 20%</span>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="plan-card">
+          <div>
+            <div class="plan-name">Free</div>
+            <div class="plan-price">$0 <span>/ month</span></div>
+            <ul class="plan-list">
+              <li>Up to 3 active rules</li>
+              <li>Connect 1 Gmail inbox</li>
+              <li>Draft replies &amp; tone settings</li>
+            </ul>
+          </div>
+          <button class="btn btn-secondary" style="width:100%;" id="chooseFreeBtn">Current plan</button>
+        </div>
+
+        <div class="plan-card featured">
+          <div>
+            <div class="plan-name">Pro</div>
+            <div class="plan-price" id="proPriceText">$19 <span>/ month</span></div>
+            <ul class="plan-list">
+              <li>Unlimited plain-English rules</li>
+              <li>1-click Send &amp; Draft in real Gmail</li>
+              <li>Gemini AI natural reply engine</li>
+              <li>Priority inbox sync</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary" style="width:100%;" id="chooseProBtn">Upgrade to Pro</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APP_CONFIG = {
+      GOOGLE_CLIENT_ID: '557553715276-o6gpauep4k6ng07pkid6mb6nd4likltj.apps.googleusercontent.com',
+      GEMINI_API_KEY: '',
+      STRIPE_PRO_LINK: ''
+    };
+
+    const DEFAULT_RULES = [
+      {
+        id: 'r1',
+        text: 'IF email asks about pricing -> REPLY with $150 starting rate and booking link (cal.com/intro)',
+        enabled: true
+      },
+      {
+        id: 'r2',
+        text: 'IF email is a refund request -> FLAG as urgent, do not auto-draft',
+        enabled: true
+      },
+      {
+        id: 'r3',
+        text: 'IF email asks for a demo or call -> REPLY with Tue-Thu 10am-3pm EST availability and ask what works',
+        enabled: true
+      }
+    ];
+
+    const SAMPLE_INBOX_THREADS = [
+      {
+        id: 'gm1',
+        threadId: null,
+        messageId: null,
+        from: 'maya@studioflow.io',
+        subject: 'Pricing for Q2?',
+        time: '9:42 AM',
+        body: 'Hi there,\n\nWe are looking for help next month. Could you share your pricing or starting rates?\n\nThanks,\nMaya'
+      },
+      {
+        id: 'gm2',
+        threadId: null,
+        messageId: null,
+        from: 'jordan.k@gmail.com',
+        subject: 'Double charge — refund needed',
+        time: '9:15 AM',
+        body: 'Hello,\n\nI was billed twice yesterday for Order #4821 and need a full refund as soon as possible.\n\nJordan'
+      },
+      {
+        id: 'gm3',
+        threadId: null,
+        messageId: null,
+        from: 'liam@northstar.co',
+        subject: '15-min demo this week?',
+        time: 'Yesterday',
+        body: 'Hey!\n\nWould love to see a walkthrough of ReplyRules. Do you have availability for a quick call this week?\n\nLiam'
+      }
+    ];
+
+    const SAMPLES = {
+      pricing: SAMPLE_INBOX_THREADS[0],
+      refund: SAMPLE_INBOX_THREADS[1],
+      demo: SAMPLE_INBOX_THREADS[2],
+      podcast: {
+        from: 'elena@founderscast.fm',
+        subject: 'Podcast guest invite',
+        body: 'Hi!\n\nWe would love to have you as a guest on our podcast next month to discuss inbox automation. Are you open to an interview?'
+      }
+    };
+
+    const STORAGE_KEY = 'replyrules_prod_v1';
+    let state = loadState();
+    let editingId = null;
+    let annualBilling = false;
+
+    let googleAccessToken = null;
+    let liveThreads = [];
+    let selectedThread = { threadId: null, messageId: null };
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (s && Array.isArray(s.rules)) return s;
+      } catch (e) {}
+      return {
+        theme: 'light',
+        tone: 'Friendly',
+        signature: 'Your Name\nReplyRules',
+        user: null,
+        plan: 'free',
+        gmail: null,
+        gmailMode: 'none',
+        rules: JSON.parse(JSON.stringify(DEFAULT_RULES))
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderTopbar();
+      renderRules();
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    window.closeModal = (id) => { document.getElementById(id).classList.remove('open'); };
+
+    function parseRule(text) {
+      const parts = text.split(/\s*(?:->|=>|→)\s*/);
+      const condition = parts[0] || text;
+      const action = parts.length > 1 ? parts.slice(1).join(' -> ') : '';
+      const isFlag = /\b(flag|urgent|do not auto-draft|don't auto-draft|human|escalate)\b/i.test(action);
+      return { condition, action, isFlag };
+    }
+
+    function renderRuleMarkup(text) {
+      const { condition, action } = parseRule(text);
+      if (!action) return esc(text);
+      const cleanCond = condition.replace(/^if\s+/i, '').trim();
+      return `<span class="token">IF</span>${esc(cleanCond)}<span class="token-arrow">→</span>${esc(action)}`;
+    }
+
+    function decodeBase64Url(str) {
+      if (!str) return '';
+      const b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+      const bin = atob(b64);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function encodeBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function extractBodyFromPayload(payload) {
+      if (!payload) return '';
+      if (payload.body && payload.body.data && payload.mimeType === 'text/plain') {
+        return decodeBase64Url(payload.body.data);
+      }
+      if (payload.parts) {
+        for (const p of payload.parts) {
+          const found = extractBodyFromPayload(p);
+          if (found) return found;
+        }
+      }
+      if (payload.body && payload.body.data) {
+        return decodeBase64Url(payload.body.data).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+      }
+      return '';
+    }
+
+    function triggerGoogleSignIn() {
+      const clientId = APP_CONFIG.GOOGLE_CLIENT_ID.trim();
+      if (!clientId) {
+        closeModal('authModal');
+        openModal('setupModal');
+        return;
+      }
+
+      if (!window.google || !google.accounts || !google.accounts.oauth2) {
+        alert('Google Sign-In script is still loading or blocked. Please open this page from your hosted HTTPS URL.');
+        return;
+      }
+
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/gmail.send',
+        callback: async (resp) => {
+          if (resp.error) {
+            alert('Google Sign-In error: ' + resp.error);
+            return;
+          }
+          googleAccessToken = resp.access_token;
+          closeModal('authModal');
+          await fetchRealGmailInbox();
+        }
+      });
+
+      tokenClient.requestAccessToken({ prompt: 'consent' });
+    }
+
+    async function fetchRealGmailInbox() {
+      if (!googleAccessToken) return;
+      try {
+        const profRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/profile', {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const prof = await profRes.json();
+        if (!profRes.ok) throw new Error(prof?.error?.message || 'Could not load Gmail profile');
+
+        state.gmail = prof.emailAddress;
+        state.gmailMode = 'real';
+        state.user = { email: prof.emailAddress, name: prof.emailAddress.split('@')[0] };
+
+        const listRes = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=5&q=in:inbox', {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        const listData = await listRes.json();
+        const msgs = listData.messages || [];
+
+        liveThreads = await Promise.all(
+          msgs.map(async (m) => {
+            const mRes = await fetch(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=full`, {
+              headers: { Authorization: `Bearer ${googleAccessToken}` }
+            });
+            const msg = await mRes.json();
+            const headers = msg.payload?.headers || [];
+            const getH = (n) => headers.find((h) => h.name.toLowerCase() === n.toLowerCase())?.value || '';
+            return {
+              id: msg.id,
+              threadId: msg.threadId,
+              messageId: getH('Message-ID'),
+              from: getH('From'),
+              subject: getH('Subject') || '(No subject)',
+              time: new Date(Number(msg.internalDate)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              body: extractBodyFromPayload(msg.payload) || msg.snippet || ''
+            };
+          })
+        );
+
+        saveState();
+      } catch (err) {
+        alert('Gmail sync error: ' + err.message);
+      }
+    }
+
+    async function sendOrDraftGmail(mode) {
+      const toRaw = document.getElementById('simFrom').value.trim();
+      const subjectRaw = document.getElementById('simSubject').value.trim();
+      const replyBody = document.getElementById('draftBody').textContent;
+      const statusEl = document.getElementById('gmailActionStatus');
+
+      if (!toRaw || !replyBody) return;
+
+      if (state.gmailMode !== 'real' || !googleAccessToken) {
+        statusEl.textContent = mode === 'send'
+          ? `Sample inbox preview: Sign in with Google first to actually send to ${toRaw}.`
+          : `Sample inbox preview: Sign in with Google first to save real Gmail drafts.`;
+        statusEl.classList.add('visible');
+        return;
+      }
+
+      const replySubject = subjectRaw.toLowerCase().startsWith('re:') ? subjectRaw : `Re: ${subjectRaw}`;
+      const lines = [
+        `To: ${toRaw}`,
+        `Subject: ${replySubject}`,
+        'Content-Type: text/plain; charset="UTF-8"',
+        ...(selectedThread.messageId ? [`In-Reply-To: ${selectedThread.messageId}`, `References: ${selectedThread.messageId}`] : []),
+        '',
+        replyBody
+      ];
+      const raw = encodeBase64Url(lines.join('\r\n'));
+      const payload = selectedThread.threadId ? { raw, threadId: selectedThread.threadId } : { raw };
+
+      try {
+        const url = mode === 'send'
+          ? 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send'
+          : 'https://gmail.googleapis.com/gmail/v1/users/me/drafts';
+        const body = mode === 'send' ? payload : { message: payload };
+
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${googleAccessToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || 'Gmail API error');
+
+        statusEl.textContent = mode === 'send'
+          ? `Sent! Your reply was delivered to ${toRaw} via Gmail.`
+          : `Saved! Draft created in your Gmail account.`;
+        statusEl.classList.add('visible');
+      } catch (err) {
+        alert('Gmail error: ' + err.message);
+      }
+    }
+
+    function renderTopbar() {
+      const pill = document.getElementById('planPillBtn');
+      const isPro = state.plan === 'pro';
+      pill.textContent = isPro ? 'Pro' : 'Free plan';
+      pill.classList.toggle('pro', isPro);
+
+      const gmailBtnText = document.getElementById('gmailBtnText');
+      const gmailDot = document.getElementById('gmailDot');
+      const gmailInbox = document.getElementById('gmailInbox');
+      const refreshBtn = document.getElementById('refreshGmailBtn');
+
+      if (state.gmailMode === 'real' && state.gmail) {
+        gmailBtnText.textContent = state.gmail;
+        gmailDot.classList.add('live');
+        gmailInbox.classList.add('visible');
+        refreshBtn.style.display = 'inline-flex';
+        document.getElementById('gmailSyncedLabel').textContent = `Connected Gmail (${state.gmail})`;
+        renderGmailThreads();
+      } else if (state.gmailMode === 'sample') {
+        gmailBtnText.textContent = 'Sample Inbox';
+        gmailDot.classList.remove('live');
+        gmailInbox.classList.add('visible');
+        refreshBtn.style.display = 'none';
+        document.getElementById('gmailSyncedLabel').textContent = 'Sample Inbox Preview (not real Gmail)';
+        renderGmailThreads();
+      } else {
+        gmailBtnText.textContent = 'Connect Gmail';
+        gmailDot.classList.remove('live');
+        gmailInbox.classList.remove('visible');
+        refreshBtn.style.display = 'none';
+      }
+
+      const authArea = document.getElementById('authArea');
+      if (state.user) {
+        authArea.innerHTML = `
+          <span class="count" style="padding:0 6px;">${esc(state.user.email)}</span>
+          <button class="btn btn-ghost" onclick="signOut()">Sign out</button>
+        `;
+      } else {
+        authArea.innerHTML = `
+          <button class="btn btn-ghost" onclick="openAuth('signin')">Sign in</button>
+          <button class="btn btn-primary" onclick="openAuth('signup')">Sign up</button>
+        `;
+      }
+
+      document.getElementById('chooseFreeBtn').textContent = isPro ? 'Switch to Free' : 'Current plan';
+      document.getElementById('chooseProBtn').textContent = isPro ? 'Current plan (Pro)' : 'Upgrade to Pro';
+      document.getElementById('upgradeInlineBtn').style.display = isPro ? 'none' : 'inline-flex';
+
+      const activeCount = state.rules.filter((r) => r.enabled).length;
+      document.getElementById('introStatus').textContent = `${activeCount} active rules · ${state.tone}`;
+    }
+
+    function renderGmailThreads() {
+      const wrap = document.getElementById('gmailThreads');
+      wrap.innerHTML = '';
+      const threads = state.gmailMode === 'real' && liveThreads.length > 0 ? liveThreads : SAMPLE_INBOX_THREADS;
+
+      threads.forEach((t) => {
+        const div = document.createElement('div');
+        div.className = 'gmail-thread';
+        div.innerHTML = `
+          <div style="min-width:0;">
+            <div class="gmail-thread-title">${esc(t.subject)}</div>
+            <div class="gmail-thread-from">${esc(t.from)}</div>
+          </div>
+          <span class="count">${esc(t.time)}</span>
+        `;
+        div.addEventListener('click', () => {
+          selectedThread = { threadId: t.threadId || null, messageId: t.messageId || null };
+          document.getElementById('simFrom').value = t.from;
+          document.getElementById('simSubject').value = t.subject;
+          document.getElementById('simBody').value = t.body;
+          document.getElementById('gmailActionStatus').classList.remove('visible');
+          runSimulator();
+        });
+        wrap.appendChild(div);
+      });
+    }
+
+    function renderRules() {
+      const list = document.getElementById('rulesList');
+      list.innerHTML = '';
+
+      const atFreeLimit = state.plan !== 'pro' && state.rules.length >= 3;
+      document.getElementById('limitBanner').classList.toggle('visible', atFreeLimit);
+      document.getElementById('rulesCount').textContent =
+        state.plan === 'pro' ? `${state.rules.length}` : `${state.rules.length}/3`;
+
+      if (state.rules.length === 0) {
+        list.innerHTML = `<div style="padding:28px 16px; text-align:center; color:var(--text-muted);">No rules yet. Add one above.</div>`;
+        return;
+      }
+
+      state.rules.forEach((rule) => {
+        const { isFlag } = parseRule(rule.text);
+        const row = document.createElement('div');
+        row.className = `rule-row ${rule.enabled ? '' : 'off'}`;
+
+        if (editingId === rule.id) {
+          row.innerHTML = `
+            <div class="edit-wrap">
+              <input type="text" class="input" id="edit-${rule.id}" value="${esc(rule.text)}" />
+              <div class="edit-foot">
+                <button class="btn btn-secondary" onclick="cancelEdit()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveEdit('${rule.id}')">Save</button>
+              </div>
+            </div>
+          `;
+        } else {
+          row.innerHTML = `
+            <label class="switch">
+              <input type="checkbox" ${rule.enabled ? 'checked' : ''} onchange="toggleRule('${rule.id}')" />
+              <span class="slider"></span>
+            </label>
+            <div class="rule-content">
+              <div class="rule-line">${renderRuleMarkup(rule.text)}</div>
+              <div class="rule-sub">
+                <span class="rule-type ${isFlag ? 'type-flag' : 'type-draft'}">
+                  <span class="dot"></span>
+                  ${isFlag ? 'Flag for human' : 'Draft reply'}
+                </span>
+                <div class="row-actions">
+                  <button class="row-btn" onclick="startEdit('${rule.id}')">Edit</button>
+                  <button class="row-btn del" onclick="deleteRule('${rule.id}')">Delete</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+        list.appendChild(row);
+      });
+    }
+
+    window.toggleRule = (id) => {
+      state.rules = state.rules.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r));
+      saveState();
+    };
+    window.deleteRule = (id) => {
+      state.rules = state.rules.filter((r) => r.id !== id);
+      saveState();
+    };
+    window.startEdit = (id) => {
+      editingId = id; renderRules();
+      document.getElementById(`edit-${id}`)?.focus();
+    };
+    window.cancelEdit = () => { editingId = null; renderRules(); };
+    window.saveEdit = (id) => {
+      const val = document.getElementById(`edit-${id}`)?.value.trim();
+      if (!val) return;
+      state.rules = state.rules.map((r) => (r.id === id ? { ...r, text: val } : r));
+      editingId = null;
+      saveState();
+    };
+
+    function addRule() {
+      if (state.plan !== 'pro' && state.rules.length >= 3) {
+        openModal('pricingModal');
+        return;
+      }
+      const input = document.getElementById('newRuleInput');
+      const val = input.value.trim();
+      if (!val) return;
+      state.rules.unshift({ id: 'r_' + Date.now(), text: val, enabled: true });
+      input.value = '';
+      saveState();
+    }
+
+    window.openAuth = (mode) => {
+      setAuthTab(mode);
+      openModal('authModal');
+    };
+    window.setAuthTab = (mode) => {
+      document.getElementById('tabSignIn').classList.toggle('active', mode === 'signin');
+      document.getElementById('tabSignUp').classList.toggle('active', mode === 'signup');
+      document.getElementById('authNameWrap').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('authModalTitle').textContent =
+        mode === 'signup' ? 'Create your ReplyRules account' : 'Sign in to ReplyRules';
+      document.getElementById('authSubmitBtn').textContent =
+        mode === 'signup' ? 'Create account' : 'Sign in with email';
+    };
+    window.signOut = () => {
+      state.user = null;
+      state.gmail = null;
+      state.gmailMode = 'none';
+      googleAccessToken = null;
+      liveThreads = [];
+      saveState();
+    };
+
+    document.getElementById('authSubmitBtn').addEventListener('click', () => {
+      const email = document.getElementById('authEmail').value.trim();
+      const pass = document.getElementById('authPass').value.trim();
+      const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+      if (!email || !pass) { alert('Enter your email and password.'); return; }
+      state.user = { email, name };
+      saveState();
+      closeModal('authModal');
+    });
+
+    document.getElementById('googleAuthBtn').addEventListener('click', triggerGoogleSignIn);
+    document.getElementById('gmailBtn').addEventListener('click', triggerGoogleSignIn);
+
+    document.getElementById('previewSampleInboxBtn').addEventListener('click', () => {
+      state.gmailMode = 'sample';
+      saveState();
+      closeModal('setupModal');
+    });
+
+    document.getElementById('disconnectGmailBtn').addEventListener('click', () => {
+      state.gmail = null;
+      state.gmailMode = 'none';
+      googleAccessToken = null;
+      liveThreads = [];
+      saveState();
+    });
+
+    document.getElementById('refreshGmailBtn').addEventListener('click', fetchRealGmailInbox);
+
+    document.getElementById('planPillBtn').addEventListener('click', () => openModal('pricingModal'));
+    document.getElementById('upgradeInlineBtn').addEventListener('click', () => openModal('pricingModal'));
+    document.getElementById('bannerUpgradeBtn').addEventListener('click', () => openModal('pricingModal'));
+
+    document.getElementById('billingCycleBtn').addEventListener('click', () => {
+      annualBilling = !annualBilling;
+      document.getElementById('billingCycleBtn').textContent = annualBilling ? 'Billing: Annual' : 'Billing: Monthly';
+      document.getElementById('proPriceText').innerHTML = annualBilling
+        ? '$15 <span>/ month (billed yearly)</span>'
+        : '$19 <span>/ month</span>';
+      document.getElementById('billingSaveHint').textContent = annualBilling ? '20% discount applied' : 'Switch to annual to save 20%';
+    });
+
+    document.getElementById('chooseFreeBtn').addEventListener('click', () => {
+      state.plan = 'free'; saveState(); closeModal('pricingModal');
+    });
+    document.getElementById('chooseProBtn').addEventListener('click', () => {
+      if (APP_CONFIG.STRIPE_PRO_LINK) window.open(APP_CONFIG.STRIPE_PRO_LINK, '_blank');
+      state.plan = 'pro'; saveState(); closeModal('pricingModal');
+    });
+
+    const SYNONYMS = [
+      ['pricing', 'price', 'cost', 'rate', 'rates', 'quote', 'fee', 'budget', 'how much'],
+      ['refund', 'money back', 'cancel', 'billed twice', 'chargeback', 'double charge', 'return'],
+      ['demo', 'call', 'meeting', 'schedule', 'calendar', 'walkthrough', 'book', 'availability'],
+      ['podcast', 'collab', 'collaboration', 'sponsor', 'interview', 'guest', 'partner'],
+      ['support', 'bug', 'error', 'broken', 'issue', 'crash', 'help']
+    ];
+    const STOP = new Set(['if', 'email', 'emails', 'asks', 'ask', 'about', 'is', 'a', 'an', 'the', 'for', 'to', 'of', 'in', 'on', 'with', 'wants', 'request', 'or', 'and', 'then']);
+
+    function getKeywords(cond) {
+      const clean = cond.toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+      const words = clean.split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w));
+      const set = new Set(words);
+      for (const grp of SYNONYMS) {
+        if (words.some((w) => grp.includes(w)) || grp.some((p) => clean.includes(p))) grp.forEach((t) => set.add(t));
+      }
+      return Array.from(set);
+    }
+
+    function getSenderName(from, body) {
+      if (from) {
+        const cleanName = from.split('<')[0].replace(/["']/g, '').trim();
+        if (cleanName && !cleanName.includes('@')) return cleanName.split(' ')[0];
+        if (from.includes('@')) {
+          const n = from.split('@')[0].split(/[._-]/)[0];
+          if (n.length > 1) return n[0].toUpperCase() + n.slice(1);
+        }
+      }
+      const m = body.match(/(?:thanks|best|sincerely),?\s*\n+([A-Z][a-z]+)/i);
+      return m ? m[1] : 'there';
+    }
+
+    function buildReply(action, name, tone, sig, isFlag) {
+      const signature = sig.trim() ? `\n\n${sig.trim()}` : '';
+      if (isFlag) {
+        return `Auto-draft disabled by rule.\n\nReason: ${action}\n\nThis thread has been flagged for human review before sending any response.`;
+      }
+      let core = action.replace(/^(reply|respond|send)\s*(with|saying|that)?\s*:?\s*/i, '').trim();
+      if (core && !core.startsWith('http')) core = core[0].toUpperCase() + core.slice(1);
+      if (core && !/[.!?]$/.test(core)) core += '.';
+
+      if (tone === 'Direct/Short') return `Hi ${name},\n\n${core}${signature}`;
+      if (tone === 'Professional') return `Dear ${name},\n\nThank you for your note. ${core}\n\nPlease let me know if you have any questions.${signature}`;
+      return `Hey ${name},\n\nThanks for reaching out. ${core}\n\nHappy to help if you need anything else.${signature}`;
+    }
+
+    function evaluateLocally(from, subject, body) {
+      const active = state.rules.filter((r) => r.enabled);
+      const text = `${subject} ${body}`.toLowerCase();
+      const name = getSenderName(from, body);
+
+      let best = null;
+      let maxScore = 0;
+      for (const r of active) {
+        const { condition } = parseRule(r.text);
+        const kws = getKeywords(condition);
+        let score = 0;
+        for (const k of kws) if (text.includes(k)) score += k.includes(' ') ? 2 : 1;
+        if (score > maxScore) { maxScore = score; best = r; }
+      }
+
+      if (!best) {
+        return {
+          matched: false,
+          actionType: 'NONE',
+          ruleText: 'No active rule matched this email.',
+          reply: `Hi ${name},\n\nThanks for your email. I received your message and will follow up soon.${state.signature.trim() ? '\n\n' + state.signature.trim() : ''}`
+        };
+      }
+      const { action, isFlag } = parseRule(best.text);
+      return {
+        matched: true,
+        actionType: isFlag ? 'FLAG' : 'DRAFT',
+        ruleText: best.text,
+        reply: buildReply(action || best.text, name, state.tone, state.signature, isFlag)
+      };
+    }
+
+    async function evaluateWithGemini(from, subject, body) {
+      const rulesStr = state.rules.filter((r) => r.enabled).map((r, i) => `${i + 1}. ${r.text}`).join('\n');
+      const prompt = `Evaluate this email against the user's rules.\nRULES:\n${rulesStr || 'None'}\n\nTONE: ${state.tone}\nSIGNATURE:\n${state.signature}\n\nEMAIL:\nFrom: ${from}\nSubject: ${subject}\n${body}\n\nReturn JSON: {"matched":boolean,"actionType":"DRAFT"|"FLAG"|"NONE","ruleText":string,"reply":string}`;
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(APP_CONFIG.GEMINI_API_KEY.trim())}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        }
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || 'Gemini error');
+      return JSON.parse(data.candidates[0].content.parts[0].text);
+    }
+
+    async function runSimulator() {
+      const from = document.getElementById('simFrom').value.trim();
+      const subject = document.getElementById('simSubject').value.trim();
+      const body = document.getElementById('simBody').value.trim();
+      if (!body && !subject) return;
+
+      const btn = document.getElementById('generateBtn');
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+      document.getElementById('gmailActionStatus').classList.remove('visible');
+
+      try {
+        const res = APP_CONFIG.GEMINI_API_KEY.trim()
+          ? await evaluateWithGemini(from, subject, body)
+          : evaluateLocally(from, subject, body);
+        renderResult(res);
+      } catch (e) {
+        renderResult(evaluateLocally(from, subject, body));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generate Reply';
+      }
+    }
+
+    function renderResult(res) {
+      const wrap = document.getElementById('resultWrap');
+      const actionBadge = document.getElementById('actionBadge');
+      const matchBadge = document.getElementById('matchBadge');
+      const matchedLine = document.getElementById('matchedRuleLine');
+      const draftTitle = document.getElementById('draftTitle');
+      const draftBody = document.getElementById('draftBody');
+      const saveDraftBtn = document.getElementById('saveGmailDraftBtn');
+      const sendBtn = document.getElementById('sendGmailBtn');
+      const showGmailActions = state.gmailMode !== 'none' && res.actionType !== 'FLAG';
+
+      if (res.actionType === 'FLAG') {
+        actionBadge.innerHTML = `<span class="badge badge-flag">Flag for human</span>`;
+        draftTitle.textContent = 'Review note';
+      } else if (res.actionType === 'DRAFT') {
+        actionBadge.innerHTML = `<span class="badge badge-draft">Draft reply</span>`;
+        draftTitle.textContent = `Draft reply · ${state.tone}`;
+      } else {
+        actionBadge.innerHTML = `<span class="badge badge-none">No rule matched</span>`;
+        draftTitle.textContent = `Fallback reply · ${state.tone}`;
+      }
+
+      saveDraftBtn.style.display = showGmailActions ? 'inline-flex' : 'none';
+      sendBtn.style.display = showGmailActions ? 'inline-flex' : 'none';
+      matchBadge.textContent = res.matched ? 'Rule matched' : 'No match';
+      matchedLine.innerHTML = res.matched ? renderRuleMarkup(res.ruleText) : esc(res.ruleText);
+      draftBody.textContent = res.reply;
+      wrap.classList.add('visible');
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeBtn').textContent = state.theme === 'dark' ? 'Light' : 'Dark';
+    }
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState(); applyTheme();
+    });
+
+    document.getElementById('addRuleBtn').addEventListener('click', addRule);
+    document.getElementById('newRuleInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') addRule(); });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state.rules = JSON.parse(JSON.stringify(DEFAULT_RULES));
+      saveState();
+    });
+
+    document.querySelectorAll('.seg-btn[data-tone]').forEach((b) => {
+      b.addEventListener('click', () => {
+        state.tone = b.dataset.tone;
+        document.querySelectorAll('.seg-btn[data-tone]').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        saveState();
+      });
+    });
+
+    const sig = document.getElementById('signatureInput');
+    sig.value = state.signature;
+    sig.addEventListener('input', () => { state.signature = sig.value; saveState(); });
+
+    document.querySelectorAll('.sample-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        const s = SAMPLES[b.dataset.sample];
+        selectedThread = { threadId: null, messageId: null };
+        document.getElementById('simFrom').value = s.from;
+        document.getElementById('simSubject').value = s.subject;
+        document.getElementById('simBody').value = s.body;
+        runSimulator();
+      });
+    });
+
+    document.getElementById('clearSimBtn').addEventListener('click', () => {
+      selectedThread = { threadId: null, messageId: null };
+      document.getElementById('simFrom').value = '';
+      document.getElementById('simSubject').value = '';
+      document.getElementById('simBody').value = '';
+      document.getElementById('resultWrap').classList.remove('visible');
+    });
+
+    document.getElementById('generateBtn').addEventListener('click', runSimulator);
+    document.getElementById('saveGmailDraftBtn').addEventListener('click', () => sendOrDraftGmail('draft'));
+    document.getElementById('sendGmailBtn').addEventListener('click', () => sendOrDraftGmail('send'));
+
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const txt = document.getElementById('draftBody').textContent;
+      if (!txt) return;
+      await navigator.clipboard.writeText(txt);
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied';
+      setTimeout(() => (btn.textContent = 'Copy'), 1200);
+    });
+
+    applyTheme();
+    document.querySelectorAll('.seg-btn[data-tone]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tone === state.tone);
+    });
+    renderTopbar();
+    renderRules();
+
+    document.getElementById('simFrom').value = SAMPLES.pricing.from;
+    document.getElementById('simSubject').value = SAMPLES.pricing.subject;
+    document.getElementById('simBody').value = SAMPLES.pricing.body;
+  </script>
+</body>
+</html>
